@@ -109,5 +109,7 @@ This project is based on [minegasm](https://minegasm.therainbowville.com) and [M
 
 Special thanks to [BlackSphereFollower](https://github.com/blackspherefollower) for technical support :)
 
+Special thanks to [Fyustorm](https://github.com/Fyustorm/) mInetiface's original developer, for trusting me with project handover, mInetiface is in good hands <3
+
 ## Developers
 The main branch is only use for the README. The source code is not up to date on the main branch.
