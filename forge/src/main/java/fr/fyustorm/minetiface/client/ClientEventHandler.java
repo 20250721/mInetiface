@@ -5,13 +5,13 @@ import fr.fyustorm.minetiface.commons.intiface.MinetifaceController;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerXpEvent;
-import net.minecraftforge.event.world.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,20 +25,34 @@ public class ClientEventHandler {
 
     private static int playerTickCount = 0;
     private static int clientTickCount = 0;
+    private static float lastHealth = -1f;
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public static void onPlayerTick(TickEvent.PlayerTickEvent.Pre event) {
         // Forge is 80 ticks per second and fabric 20 ticks per second
         // So let's send only 20 ticks per second to have the same tickrate
         playerTickCount++;
         if (playerTickCount == 4) {
+            if (Minecraft.getInstance().player != null
+                && event.player().getUUID().equals(Minecraft.getInstance().player.getUUID())
+                && event.player().level().isClientSide()) {
+                float currentHealth = event.player().getHealth();
+                if (lastHealth < 0f) {
+                    lastHealth = currentHealth;
+                } else {
+                    if (currentHealth < lastHealth) {
+                        MinetifaceController.getInstance().onHurt(lastHealth - currentHealth);
+                    }
+                    lastHealth = currentHealth;
+                }
+            }
             MinetifaceController.getInstance().onPlayerTick();
             playerTickCount = 0;
         }
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
+    public static void onClientTick(TickEvent.ClientTickEvent.Pre event) {
         // Forge is 80 ticks per second and fabric 20 ticks per second
         // So let's send only 20 ticks per second to have the same tickrate
         clientTickCount++;
@@ -50,14 +64,18 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
+        if (event.getSource().is(DamageTypes.HOT_FLOOR)) {
+            return;
+        }
+
         Entity source = event.getSource().getEntity();
 
         if (source instanceof Player playerSource) {
-            UUID entityId = playerSource.getGameProfile().getId();
+            UUID entityId = playerSource.getUUID();
             if (Minecraft.getInstance().player == null) {
                 return;
             }
-            UUID playerId = Minecraft.getInstance().player.getGameProfile().getId();
+            UUID playerId = Minecraft.getInstance().player.getUUID();
 
             if (!entityId.equals(playerId)) {
                 return;
@@ -73,31 +91,14 @@ public class ClientEventHandler {
     }
 
     @SubscribeEvent
-    public static void onHurt(LivingHurtEvent event) {
-        Entity entity = event.getEntityLiving();
-        if (entity instanceof Player player) {
-            UUID entityId = player.getGameProfile().getId();
-            if (Minecraft.getInstance().player == null) {
-                return;
-            }
-            UUID playerId = Minecraft.getInstance().player.getGameProfile().getId();
-
-            if (!entityId.equals(playerId)) {
-                return;
-            }
-            MinetifaceController.getInstance().onHurt(event.getAmount());
-        }
-    }
-
-    @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        Entity entity = event.getEntityLiving();
+        Entity entity = event.getEntity();
         if (entity instanceof Player player) {
-            UUID entityId = player.getGameProfile().getId();
+            UUID entityId = player.getUUID();
             if (Minecraft.getInstance().player == null) {
                 return;
             }
-            UUID playerId = Minecraft.getInstance().player.getGameProfile().getId();
+            UUID playerId = Minecraft.getInstance().player.getUUID();
 
             if (!entityId.equals(playerId)) {
                 return;
@@ -109,7 +110,7 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
-        UUID eventPlayer = event.getPlayer().getGameProfile().getId();
+        UUID eventPlayer = event.getPlayer().getUUID();
         if (Minecraft.getInstance().player == null) {
             return;
         }
@@ -125,7 +126,7 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public static void onXpChange(PlayerXpEvent.XpChange event) {
-        UUID eventPlayer = event.getPlayer().getGameProfile().getId();
+        UUID eventPlayer = event.getEntity().getUUID();
         if (Minecraft.getInstance().player == null) {
             return;
         }
@@ -135,7 +136,7 @@ public class ClientEventHandler {
             return;
         }
 
-        Player player = event.getPlayer();
+        Player player = event.getEntity();
         MinetifaceController.getInstance().onXpChange(player.experienceProgress, player.totalExperience, event.getAmount());
     }
 }

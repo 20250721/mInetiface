@@ -1,24 +1,24 @@
 modLoader="javafml"
-loaderVersion="[40,)"
+loaderVersion="[61,)"
 license="GNU Affero General Public License v3.0"
-issueTrackerURL="https://github.com/Fyustorm/mInetiface/issues"
+issueTrackerURL="https://github.com/Cyber-Kitty/mInetiface/issues"
 [[mods]]
 modId="minetiface"
-version="2.0.0"
+version="2.1.0"
 displayName="mInetiface"
-displayURL="https://github.com/Fyustorm/mInetiface/"
+displayURL="https://github.com/Cyber-Kitty/mInetiface/"
 logoFile="minetiface.png"
 authors="Fyustorm"
 description="Just a simple mod to bring some gasm into Minecraft. ;)"
 [[dependencies.minetiface]]
     modId="forge"
     mandatory=true
-    versionRange="[40,)"
+    versionRange="[61,)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.minetiface]]
     modId="minecraft"
     mandatory=true
-    versionRange="[1.18,1.19)"
+    versionRange="[1.21.11,1.22)"
     ordering="NONE"
     side="BOTH"

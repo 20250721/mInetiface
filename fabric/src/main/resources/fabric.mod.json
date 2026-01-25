@@ -10,8 +10,8 @@
     "BlackSphereFollower"
   ],
   "contact": {
-    "homepage": "https://github.com/Fyustorm/mInetiface",
-    "sources": "https://github.com/Fyustorm/mInetiface"
+    "homepage": "https://github.com/Cyber-Kitty/mInetiface",
+    "sources": "https://github.com/Cyber-Kitty/mInetiface"
   },
 
   "license": "CC0-1.0",
@@ -28,10 +28,10 @@
   ],
 
   "depends": {
-    "fabricloader": ">=0.14.6",
+    "fabricloader": ">=0.18.4",
     "fabric": "*",
-    "minecraft": "~1.18.2",
-    "java": ">=17"
+    "minecraft": "~1.21.11",
+    "java": ">=21"
   },
   "suggests": {
     "another-mod": "*"

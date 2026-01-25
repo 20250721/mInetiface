@@ -1,31 +1,25 @@
-buildscript {
-    repositories {
-        maven { url = 'https://files.minecraftforge.net/maven' }
-        jcenter()
-        mavenCentral()
-    }
-    dependencies {
-        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
-    }
-}
-
 plugins {
-    id 'com.github.johnrengelman.shadow' version '7.1.2'
+    id 'net.minecraftforge.gradle' version '6.0.+' 
+    id 'com.gradleup.shadow' version '8.3.5'
+    id 'eclipse'
+    id 'maven-publish'
 }
 
-apply plugin: 'net.minecraftforge.gradle'
-
-apply plugin: 'eclipse'
-apply plugin: 'maven-publish'
-
-tasks.register("prepareKotlinBuildScriptModel"){}
-tasks.register("ideaSyncTask"){}
+if (tasks.findByName("prepareKotlinBuildScriptModel") == null) {
+    tasks.register("prepareKotlinBuildScriptModel") {}
+}
+if (tasks.findByName("ideaSyncTask") == null) {
+    tasks.register("ideaSyncTask") {}
+}
 
 version = mod_version
 group = mod_group
-archivesBaseName = 'minetiface-forge_' + minecraft_version
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+base {
+    archivesName = 'minetiface-forge_' + minecraft_version
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 println('Java: ' + System.getProperty('java.version') + ' JVM: ' + System.getProperty('java.vm.version') + '(' + System.getProperty('java.vendor') + ') Arch: ' + System.getProperty('os.arch'))
 minecraft {
@@ -79,6 +73,7 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    maven { url = 'https://maven.minecraftforge.net/' }
     mavenCentral()
 }
 configurations {
@@ -116,7 +111,10 @@ jar {
     }
 }
 
+def doReobfShadow = project.hasProperty('reobfShadowJar') && project.property('reobfShadowJar').toString().toBoolean()
+
 shadowJar {
+    def relocateShadow = !project.hasProperty('relocateShadow') || project.property('relocateShadow').toString().toBoolean()
     dependencies {
         include(dependency('com.fasterxml.jackson.core:.*:.*'))
         include(dependency('io.github.blackspherefollower:.*:.*'))
@@ -124,31 +122,35 @@ shadowJar {
         //include(dependency('jakarta.websocket:.*:.*'))
         //include(dependency('javax.websocket:.*:.*'))
         include(project(':commons'))
-
+        //classifier "${mcVer}-Forge-${forgeVer}"
+    }
+    if (relocateShadow) {
         relocate 'com.fasterxml', 'com.therainbowville.repack.com.fasterxml'
         relocate 'io.github.blackspherefollower', 'com.therainbowville.repack.io.github.blackspherefollower'
         relocate 'org.eclipse.jetty', 'com.therainbowville.repack.org.eclipse.jetty'
         relocate 'javax.websocket', 'com.therainbowville.repack.javax.websocket'
         relocate 'jakarta.websocket', 'com.therainbowville.repack.javax.websocket'
         relocate 'javax.servlet', 'com.therainbowville.repack.javax.servlet'
-
-        //classifier "${mcVer}-Forge-${forgeVer}"
     }
     archiveClassifier.set('')
     configurations = [project.configurations.shade]
     mergeServiceFiles()
-    finalizedBy 'reobfShadowJar'
+    if (doReobfShadow) {
+        finalizedBy 'reobfShadowJar'
+    }
 }
 assemble.dependsOn shadowJar
 
-reobf {
-    shadowJar {}
+if (doReobfShadow) {
+    reobf {
+        shadowJar {}
+    }
+    jar.finalizedBy('reobfJar')
 }
-
-jar.finalizedBy('reobfJar')
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.release = 21
 }
 
 shadowJar.dependsOn shadowJar.configurations

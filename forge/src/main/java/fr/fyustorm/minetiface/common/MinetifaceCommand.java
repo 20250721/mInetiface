@@ -12,7 +12,7 @@ import fr.fyustorm.minetiface.commons.intiface.ToyController;
 import io.github.blackspherefollower.buttplug4j.client.ButtplugClientDevice;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,10 +68,10 @@ public class MinetifaceCommand {
             commandScan(context);
         } catch (URISyntaxException e) {
             throw new SimpleCommandExceptionType(
-                    new TranslatableComponent("commands.connect.invalid_address", MinetifaceConfig.INSTANCE.serverUrl))
+                    Component.translatable("commands.connect.invalid_address", MinetifaceConfig.INSTANCE.serverUrl))
                     .create();
         } catch (Exception e) {
-            throw new SimpleCommandExceptionType(new TranslatableComponent("commands.connect.error")).create();
+            throw new SimpleCommandExceptionType(Component.translatable("commands.connect.error")).create();
         }
     }
 
@@ -99,13 +99,13 @@ public class MinetifaceCommand {
 
                 String devicesStr = ToyController.instance().getDevicesString();
 
-                sendMessage(context, new TranslatableComponent("commands.connect.devices", devices.size(), devicesStr));
+                sendMessage(context, Component.translatable("commands.connect.devices", devices.size(), devicesStr));
 
                 sendMessage(context, "commands.connect.add_more");
             } catch (Exception e) {
                 LOGGER.error("Error while scanning devices", e);
                 try {
-                    sendMessage(context, new TranslatableComponent("commands.connect.scan_failed", e.getMessage()));
+                    sendMessage(context, Component.translatable("commands.connect.scan_failed", e.getMessage()));
                 } catch (CommandSyntaxException ex) {
                     LOGGER.error("Error while sending feedback error", e);
                 }
@@ -113,17 +113,17 @@ public class MinetifaceCommand {
         });
     }
 
-    private static void sendMessage(CommandContext<CommandSourceStack> commandContext, TranslatableComponent finalText) throws CommandSyntaxException {
+    private static void sendMessage(CommandContext<CommandSourceStack> commandContext, Component finalText) throws CommandSyntaxException {
         Entity entity = commandContext.getSource().getEntity();
         if (entity == null) {
             return;
         }
 
-        commandContext.getSource().getPlayerOrException().sendMessage(finalText, entity.getUUID());
+        commandContext.getSource().getPlayerOrException().sendSystemMessage(finalText);
     }
 
     private static void sendMessage(CommandContext<CommandSourceStack> commandContext, String translationKey) throws CommandSyntaxException {
-        TranslatableComponent finalText = new TranslatableComponent(translationKey);
+        Component finalText = Component.translatable(translationKey);
         sendMessage(commandContext, finalText);
     }
 }

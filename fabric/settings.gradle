@@ -1,0 +1,15 @@
+pluginManagement {
+	repositories {
+		mavenCentral()
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'minetiface-fabric'
+
+include 'commons'
+project(':commons').projectDir = file('../commons')

@@ -1,6 +1,10 @@
 pluginManagement {
     repositories {
-        jcenter()
+        mavenCentral()
+        maven {
+            name = 'Forge'
+            url = 'https://maven.minecraftforge.net/'
+        }
         maven {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
@@ -11,5 +15,10 @@ pluginManagement {
 
 rootProject.name = 'minetiface-root'
 include 'commons'
-include 'forge'
 include 'fabric'
+
+def taskNames = gradle.startParameter.taskNames
+def includesForge = taskNames.any { it.toLowerCase().contains('forge') }
+if (includesForge) {
+    include 'forge'
+}

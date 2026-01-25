@@ -1,6 +1,3 @@
-> ⚠️ **Warning**
-> This mod is no longer maintained. If you want to take over the project, feel free to contact me.
-
 # mInetiface
 **mInetiface** is a Minecraft mod for **Fabric** and **Forge** that allows to connect to an **Intiface Central** server and thus control a connected sextoy
 
@@ -11,9 +8,9 @@ You accumulate points for a category each time you do an action from that catego
 The intensity is then calculated by taking the highest score from the 4 categories.
 
 ## Config
-The old in-game configuration for the mInetiface mod has been replaced by the [mInetiface-config editor](https://github.com/Fyustorm/mInetiface-config). Please use the mInetiface-config application to manage all your mod settings.
+The old in-game configuration for the mInetiface mod has been replaced by the [mInetiface-config editor](https://github.com/Cyber-Kitty/mInetiface-config). Please use the mInetiface-config application to manage all your mod settings.
 
-![mInetiface config editor screenshot](https://github.com/Fyustorm/mInetiface-config/blob/master/doc/main.png)
+![mInetiface config editor screenshot](https://github.com/Cyber-Kitty/mInetiface-config/blob/master/doc/main.png)
 
 If you don't want to use config editor you can edit the configuration manually.
 
@@ -81,8 +78,8 @@ Changes to the file are automatically applied. You don't need to reload your gam
 3. One or multiple supported device(s) : [IoST Index – Vibrators with Buttplug.io Support](https://iostindex.com/?filter0ButtplugSupport=4&filter1Features=OutputsVibrators)
 
 ## How to install the mod
-All versions can be downloaded from the [mInetiface website](https://minetiface.fyustorm.ovh/releases) or directly from the GitHub releases page.
-If you need another version support you can open an [issue](https://github.com/Fyustorm/mInetiface/issues/new)
+All versions can be downloaded from the [mInetiface website](https://minetiface.cyber-kitty.ovh/releases) or directly from the GitHub releases page.
+If you need another version support you can open an [issue](https://github.com/Cyber-Kitty/mInetiface/issues/new)
 
 If you don't know what are **Forge** and **Fabric** and you only want to use the **mInetiface** mod you can follow the Fabric instructions below.
 
@@ -95,7 +92,7 @@ If you don't know what are **Forge** and **Fabric** and you only want to use the
          1. Select the **Installations** tab and click the folder icon next to the profile **fabric-loader-xx**
          2. Create **mods** folder if it doesn't exists. Example : **C:\\Users\\<username>\\AppData\\Roaming\\.minecraft\\mods**
 3. [Download](https://www.curseforge.com/minecraft/mc-mods/fabric-api/files/all?page=1&pageSize=20&gameVersionTypeId=4&showAlphaFiles=hide) the fabric-api **JAR** for your Minecraft version and put it into the **mods** folder
-5. [Download](https://minetiface.fyustorm.ovh/releases) the mInetiface **JAR** for your Minecraft version and put it into the **mods** folder
+5. [Download](https://minetiface.cyber-kitty.ovh/releases) the mInetiface **JAR** for your Minecraft version and put it into the **mods** folder
 
 ### Forge
 1. Download the **JAR** file for your Minecraft version and put it into your **mods** folder

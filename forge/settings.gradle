@@ -1,0 +1,15 @@
+pluginManagement {
+	repositories {
+		mavenCentral()
+		maven {
+			name = 'Forge'
+			url = 'https://maven.minecraftforge.net/'
+		}
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'minetiface-forge'
+
+include 'commons'
+project(':commons').projectDir = file('../commons')
