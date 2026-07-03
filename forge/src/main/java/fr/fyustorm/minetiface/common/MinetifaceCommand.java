@@ -84,31 +84,31 @@ public class MinetifaceCommand {
 
 
     private static void commandScan(CommandContext<CommandSourceStack> context) {
+        // 在主线程发送扫描提示
+        sendMessageUnsafe(context, Component.translatable("commands.connect.scan"));
+
         executor.submit(() -> {
             LOGGER.info("Scanning devices");
-
             List<ButtplugClientDevice> devices;
             try {
-                sendMessage(context, "commands.connect.scan");
                 devices = ToyController.instance().scanDevices().get();
 
-                if (devices.isEmpty()) {
-                    sendMessage(context, "commands.connect.no_device");
-                    return;
-                }
+                context.getSource().getServer().execute(() -> {
+                    if (devices.isEmpty()) {
+                        sendMessageUnsafe(context, Component.translatable("commands.connect.no_device"));
+                        return;
+                    }
 
-                String devicesStr = ToyController.instance().getDevicesString();
+                    String devicesStr = ToyController.instance().getDevicesString();
 
-                sendMessage(context, Component.translatable("commands.connect.devices", devices.size(), devicesStr));
-
-                sendMessage(context, "commands.connect.add_more");
+                    sendMessageUnsafe(context, Component.translatable("commands.connect.devices", devices.size(), devicesStr));
+                    sendMessageUnsafe(context, Component.translatable("commands.connect.add_more"));
+                });
             } catch (Exception e) {
                 LOGGER.error("Error while scanning devices", e);
-                try {
-                    sendMessage(context, Component.translatable("commands.connect.scan_failed", e.getMessage()));
-                } catch (CommandSyntaxException ex) {
-                    LOGGER.error("Error while sending feedback error", e);
-                }
+                context.getSource().getServer().execute(() -> {
+                    sendMessageUnsafe(context, Component.translatable("commands.connect.scan_failed", e.getMessage()));
+                });
             }
         });
     }
@@ -125,5 +125,13 @@ public class MinetifaceCommand {
     private static void sendMessage(CommandContext<CommandSourceStack> commandContext, String translationKey) throws CommandSyntaxException {
         Component finalText = Component.translatable(translationKey);
         sendMessage(commandContext, finalText);
+    }
+
+    private static void sendMessageUnsafe(CommandContext<CommandSourceStack> commandContext, Component finalText) {
+        try {
+            sendMessage(commandContext, finalText);
+        } catch (CommandSyntaxException e) {
+            LOGGER.error("Error while sending message", e);
+        }
     }
 }

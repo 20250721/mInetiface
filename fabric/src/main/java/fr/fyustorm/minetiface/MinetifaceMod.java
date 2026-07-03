@@ -75,30 +75,35 @@ public class MinetifaceMod implements ModInitializer {
     }
 
     private void commandScan(CommandContext<FabricClientCommandSource> context) throws CommandSyntaxException {
+        // "正在扫描设备" 必须在主线程发送，否则 CJK 字形渲染会静默失败
+        context.getSource().sendFeedback(Text.translatable("commands.connect.scan"));
+
         executor.submit(() -> {
             LOGGER.info("Scanning devices");
-            context.getSource().sendFeedback(Text.translatable("commands.connect.scan"));
             List<ButtplugClientDevice> devices;
             try {
                 devices = ToyController.instance().scanDevices().get();
 
-                if (devices.isEmpty()) {
-                    context.getSource().sendFeedback(Text.translatable("commands.connect.no_device"));
-                    return;
-                }
+                context.getSource().getClient().execute(() -> {
+                    if (devices.isEmpty()) {
+                        context.getSource().sendFeedback(Text.translatable("commands.connect.no_device"));
+                        return;
+                    }
 
-                String devicesStr = ToyController.instance().getDevicesString();
+                    String devicesStr = ToyController.instance().getDevicesString();
 
-                context.getSource()
-						.sendFeedback(Text.translatable("commands.connect.devices", devices.size(), devicesStr));
+                    context.getSource()
+								.sendFeedback(Text.translatable("commands.connect.devices", devices.size(), devicesStr));
 
-                context.getSource()
-						.sendFeedback(Text.translatable("commands.connect.add_more"));
+                    context.getSource()
+								.sendFeedback(Text.translatable("commands.connect.add_more"));
+                });
             } catch (Exception e) {
                 LOGGER.error("Error while scanning devices", e);
-                context.getSource().sendFeedback(Text.translatable("commands.connect.scan_failed", e.getMessage()));
+                context.getSource().getClient().execute(() ->
+                    context.getSource().sendFeedback(Text.translatable("commands.connect.scan_failed", e.getMessage()))
+                );
             }
         });
     }
 }
-
