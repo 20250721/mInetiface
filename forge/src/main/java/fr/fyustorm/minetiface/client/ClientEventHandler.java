@@ -5,7 +5,6 @@ import fr.fyustorm.minetiface.commons.intiface.MinetifaceController;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -25,7 +24,10 @@ public class ClientEventHandler {
 
     private static int playerTickCount = 0;
     private static int clientTickCount = 0;
-    private static float lastHealth = -1f;
+
+    // Damage/attack/death/XP detection:
+    // - ClientEventHandler: onDamage (player attack), onHurt (environmental), onDeath, onBreak, onXpChange
+    // - MinecraftClientMixins: client tick, death screen workaround
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent.Pre event) {
@@ -33,19 +35,6 @@ public class ClientEventHandler {
         // So let's send only 20 ticks per second to have the same tickrate
         playerTickCount++;
         if (playerTickCount == 4) {
-            if (Minecraft.getInstance().player != null
-                && event.player().getUUID().equals(Minecraft.getInstance().player.getUUID())
-                && event.player().level().isClientSide()) {
-                float currentHealth = event.player().getHealth();
-                if (lastHealth < 0f) {
-                    lastHealth = currentHealth;
-                } else {
-                    if (currentHealth < lastHealth) {
-                        MinetifaceController.getInstance().onHurt(lastHealth - currentHealth);
-                    }
-                    lastHealth = currentHealth;
-                }
-            }
             MinetifaceController.getInstance().onPlayerTick();
             playerTickCount = 0;
         }
@@ -64,18 +53,15 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
-        if (event.getSource().is(DamageTypes.HOT_FLOOR)) {
+        if (Minecraft.getInstance().player == null) {
             return;
         }
+        UUID playerId = Minecraft.getInstance().player.getUUID();
 
         Entity source = event.getSource().getEntity();
 
         if (source instanceof Player playerSource) {
             UUID entityId = playerSource.getUUID();
-            if (Minecraft.getInstance().player == null) {
-                return;
-            }
-            UUID playerId = Minecraft.getInstance().player.getUUID();
 
             if (!entityId.equals(playerId)) {
                 return;
@@ -86,7 +72,18 @@ public class ClientEventHandler {
                 return;
             }
 
+            // Player attacking another entity → attack feedback
             MinetifaceController.getInstance().onDamage(event.getAmount());
+        } else {
+            // Environmental damage (lava, fall, fire, etc.)
+            // Check if the target is the local player
+            Entity target = event.getEntity();
+            if (target instanceof Player playerTarget) {
+                if (!playerTarget.getUUID().equals(playerId)) {
+                    return;
+                }
+                MinetifaceController.getInstance().onHurt(event.getAmount());
+            }
         }
     }
 
@@ -139,5 +136,5 @@ public class ClientEventHandler {
         Player player = event.getEntity();
         MinetifaceController.getInstance().onXpChange(player.experienceProgress, player.totalExperience, event.getAmount());
     }
-}
 
+}

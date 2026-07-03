@@ -42,15 +42,8 @@ public class MinetifaceCommand {
                     return Command.SINGLE_SUCCESS;
                 });
 
-        LiteralArgumentBuilder<CommandSourceStack> scanCommand = Commands.literal("minetiface-scan")
-                .executes(o -> {
-                    commandDisconnect(o);
-                    return Command.SINGLE_SUCCESS;
-                });
-
         dispatcher.register(connectCommand);
         dispatcher.register(disconnectCommand);
-        dispatcher.register(scanCommand);
 
         LOGGER.info("Minetiface commands registered");
     }

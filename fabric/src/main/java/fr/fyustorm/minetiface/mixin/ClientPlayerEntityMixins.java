@@ -18,12 +18,23 @@ public class ClientPlayerEntityMixins {
     @Unique
     private int minetiface_teleportCooldown = 0;
 
+    @Unique
+    private boolean minetiface_wasAlive = true;
+
     @Inject(at = @At("TAIL"), method = "tick()V")
     private void playerTick(CallbackInfo ci) {
         MinetifaceController.getInstance().onPlayerTick();
 
         ClientPlayerEntity player = (ClientPlayerEntity) (Object) this;
-        if (!player.isAlive()) {
+        boolean isAlive = player.isAlive();
+
+        // Detect death transition
+        if (minetiface_wasAlive && !isAlive) {
+            MinetifaceController.getInstance().onDeath();
+        }
+        minetiface_wasAlive = isAlive;
+
+        if (!isAlive) {
             minetiface_lastHealth = player.getHealth();
             minetiface_lastPos = new Vec3d(player.getX(), player.getY(), player.getZ());
             return;
