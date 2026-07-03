@@ -10,8 +10,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import fr.fyustorm.minetiface.commons.config.MinetifaceConfig;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.github.blackspherefollower.buttplug4j.client.ButtplugClientDevice;
 import io.github.blackspherefollower.buttplug4j.client.ButtplugClientWSClient;
@@ -19,7 +19,7 @@ import io.github.blackspherefollower.buttplug4j.client.ButtplugDeviceException;
 
 public class ToyController {
 	private static final ToyController instance = new ToyController();
-	private static final Logger LOGGER = LogManager.getLogger();
+	private static final Logger LOGGER = LoggerFactory.getLogger(ToyController.class);
 
 	private final ButtplugClientWSClient client;
 	private List<ButtplugClientDevice> devices;
