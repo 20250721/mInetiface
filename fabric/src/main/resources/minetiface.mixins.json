@@ -4,12 +4,12 @@
   "package": "fr.fyustorm.minetiface.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "LivingEntityMixins",
-    "LivingEntityAccessor"
   ],
   "client": [
     "ClientPlayerEntityMixins",
     "ClientPlayerInteractionManagerMixins",
+    "LivingEntityMixins",
+    "LivingEntityAccessor",
     "MinecraftClientMixins"
   ],
   "injectors": {
