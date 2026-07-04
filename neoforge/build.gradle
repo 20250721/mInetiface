@@ -35,8 +35,64 @@ neoForge {
 dependencies {
     implementation project(':commons')
 
-    // Buttplug4j
-    implementation 'io.github.blackspherefollower:buttplug4j:3.0.67'
+    // Buttplug4j and all its transitive dependencies (same as Fabric's include list)
+    jarJar('io.github.blackspherefollower:buttplug4j:3.0.67') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('jakarta.websocket:jakarta.websocket-api:2.1.0') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty.websocket:websocket-javax-client:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('com.fasterxml.jackson.core:jackson-annotations:2.14.2') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('com.fasterxml.jackson.core:jackson-databind:2.14.2') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty:jetty-client:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty.toolchain:jetty-javax-websocket-api:1.1.2') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty.websocket:websocket-javax-common:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty.websocket:websocket-core-client:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty.websocket:websocket-core-common:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty:jetty-xml:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty:jetty-http:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty:jetty-io:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty:jetty-jmx:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty:jetty-alpn-client:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('org.eclipse.jetty:jetty-util:10.0.14') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('com.fasterxml.jackson.core:jackson-databind:2.12.1') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('com.fasterxml.jackson.core:jackson-annotations:2.12.1') {
+        exclude group: 'org.slf4j'
+    }
+    jarJar('com.fasterxml.jackson.core:jackson-core:2.12.1') {
+        exclude group: 'org.slf4j'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -54,6 +110,9 @@ jar {
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
+
+    // Include commons module classes in the jar
+    from(project(':commons').sourceSets.main.output)
 }
 
 processResources {
