@@ -70,7 +70,7 @@ public class ClientPlayerEntityMixins {
         minetiface_lastHealth = currentHealth;
     }
 
-    @Inject(at = @At("HEAD"), method = "setExperience(FII)V")
+    @Inject(at = @At("HEAD"), method = "setExperienceValues(FII)V")
     private void onXpAdded(float progress, int total, int level, CallbackInfo ci) {
         MinetifaceController.getInstance().onXpChange(progress, total, level);
     }

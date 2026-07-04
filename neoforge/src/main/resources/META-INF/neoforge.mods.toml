@@ -13,6 +13,9 @@ Just a simple mod to bring some gasm into Minecraft. ;)
 logoFile = "assets/minetiface/icon.png"
 displayURL = "https://github.com/Cyber-Kitty/mInetiface"
 
+[[mixins]]
+config = "minetiface.mixins.json"
+
 [[dependencies.minetiface]]
 modId = "neoforge"
 type = "required"
