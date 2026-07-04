@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+
+[[mods]]
+modId = "minetiface"
+version = "3.0.0"
+displayName = "mInetiface"
+authors = "Fyustorm, BlackSphereFollower"
+description = '''
+Just a simple mod to bring some gasm into Minecraft. ;)
+'''
+logoFile = "assets/minetiface/icon.png"
+displayURL = "https://github.com/Cyber-Kitty/mInetiface"
+
+[[mixins]]
+config = "minetiface.mixins.json"
+
+[[dependencies.minetiface]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.minetiface]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.11,)"
+ordering = "NONE"
+side = "CLIENT"

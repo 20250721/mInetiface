@@ -1,5 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
+license = "CC0-1.0"
 
 [[mods]]
 modId = "minetiface"
@@ -11,9 +12,6 @@ Just a simple mod to bring some gasm into Minecraft. ;)
 '''
 logoFile = "assets/minetiface/icon.png"
 displayURL = "https://github.com/Cyber-Kitty/mInetiface"
-
-[[mixins]]
-config = "minetiface.mixins.json"
 
 [[dependencies.minetiface]]
 modId = "neoforge"
