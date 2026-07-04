@@ -9,6 +9,10 @@ pluginManagement {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
         }
+        maven {
+            name = 'NeoForge'
+            url = 'https://maven.neoforged.net/releases'
+        }
         gradlePluginPortal()
     }
 }
@@ -16,9 +20,10 @@ pluginManagement {
 rootProject.name = 'minetiface-root'
 include 'commons'
 include 'fabric'
+include 'neoforge'
 
 def taskNames = gradle.startParameter.taskNames
-def includesForge = taskNames.any { it.toLowerCase().contains('forge') }
+def includesForge = taskNames.any { it.toLowerCase().contains('forge') && !it.toLowerCase().contains('neoforge') }
 if (includesForge) {
     include 'forge'
 }

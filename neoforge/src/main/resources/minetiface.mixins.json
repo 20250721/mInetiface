@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.fyustorm.minetiface.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+  ],
+  "client": [
+    "ClientPlayerEntityMixins",
+    "ClientPlayerInteractionManagerMixins",
+    "LivingEntityMixins",
+    "LivingEntityAccessor",
+    "MinecraftClientMixins"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
