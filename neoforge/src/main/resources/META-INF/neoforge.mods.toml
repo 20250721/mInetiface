@@ -26,6 +26,6 @@ side = "CLIENT"
 [[dependencies.minetiface]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.11,)"
+versionRange = "[1.21.1,)"
 ordering = "NONE"
 side = "CLIENT"
