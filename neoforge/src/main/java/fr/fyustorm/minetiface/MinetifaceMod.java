@@ -7,13 +7,15 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import fr.fyustorm.minetiface.commons.config.MinetifaceConfig;
 import fr.fyustorm.minetiface.commons.intiface.ToyController;
 import io.github.blackspherefollower.buttplug4j.client.ButtplugClientDevice;
+import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,7 +42,7 @@ public class MinetifaceMod {
     }
 
     @SubscribeEvent
-    public void onRegisterCommands(RegisterCommandsEvent event) {
+    public void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("minetiface-connect")
                 .executes(this::commandConnect));
 
@@ -57,7 +59,7 @@ public class MinetifaceMod {
             }
 
             ToyController.instance().connectServer();
-            context.getSource().sendSuccess(() -> Component.translatable("commands.connect.success"), false);
+            sendMessage(context, Component.translatable("commands.connect.success"));
             commandScan(context);
         } catch (URISyntaxException e) {
             throw new SimpleCommandExceptionType(
@@ -72,13 +74,13 @@ public class MinetifaceMod {
     private int commandDisconnect(CommandContext<CommandSourceStack> context) {
         LOGGER.info("Disconnect command");
         ToyController.instance().disconnectServer();
-        context.getSource().sendSuccess(() -> Component.translatable("commands.disconnected"), false);
+        sendMessage(context, Component.translatable("commands.disconnected"));
         return Command.SINGLE_SUCCESS;
     }
 
     private int commandScan(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         // Send scanning message on main thread
-        context.getSource().sendSuccess(() -> Component.translatable("commands.connect.scan"), false);
+        sendMessage(context, Component.translatable("commands.connect.scan"));
 
         executor.submit(() -> {
             LOGGER.info("Scanning devices");
@@ -87,29 +89,33 @@ public class MinetifaceMod {
                 devices = ToyController.instance().scanDevices().get();
 
                 // Execute on main thread to update UI
-                if (context.getSource().getServer() != null) {
-                    context.getSource().getServer().execute(() -> {
-                        if (devices.isEmpty()) {
-                            context.getSource().sendSuccess(() -> Component.translatable("commands.connect.no_device"), false);
-                            return;
-                        }
+                Minecraft client = Minecraft.getInstance();
+                client.execute(() -> {
+                    if (devices.isEmpty()) {
+                        sendMessage(context, Component.translatable("commands.connect.no_device"));
+                        return;
+                    }
 
-                        String devicesStr = ToyController.instance().getDevicesString();
+                    String devicesStr = ToyController.instance().getDevicesString();
 
-                        context.getSource().sendSuccess(() -> Component.translatable("commands.connect.devices", devices.size(), devicesStr), false);
-
-                        context.getSource().sendSuccess(() -> Component.translatable("commands.connect.add_more"), false);
-                    });
-                }
+                    sendMessage(context, Component.translatable("commands.connect.devices", devices.size(), devicesStr));
+                    sendMessage(context, Component.translatable("commands.connect.add_more"));
+                });
             } catch (Exception e) {
                 LOGGER.error("Error while scanning devices", e);
-                if (context.getSource().getServer() != null) {
-                    context.getSource().getServer().execute(() ->
-                            context.getSource().sendFailure(Component.translatable("commands.connect.scan_failed", e.getMessage()))
-                    );
-                }
+                Minecraft client = Minecraft.getInstance();
+                client.execute(() ->
+                        sendMessage(context, Component.translatable("commands.connect.scan_failed", e.getMessage()))
+                );
             }
         });
         return Command.SINGLE_SUCCESS;
+    }
+
+    private void sendMessage(CommandContext<CommandSourceStack> context, Component message) {
+        net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.displayClientMessage(message, false);
+        }
     }
 }
